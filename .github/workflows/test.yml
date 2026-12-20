@@ -1,0 +1,23 @@
+name: Test install
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  install:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Scoop and Boardlink from this bucket
+        shell: pwsh
+        run: |
+          Invoke-RestMethod get.scoop.sh -OutFile install.ps1
+          ./install.ps1 -RunAsAdmin
+          $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          scoop install ./bucket/boardlink.json
+          $exe = "$env:USERPROFILE\scoop\apps\boardlink\current\boardlink.exe"
+          if (-not (Test-Path $exe)) { throw "boardlink.exe missing" }
+          Get-ChildItem "$env:USERPROFILE\scoop\apps\boardlink\current"
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 15
+          if ($p.HasExited) { throw "Boardlink exited with code $($p.ExitCode)" }
+          Stop-Process -Id $p.Id
