@@ -13,7 +13,8 @@ jobs:
           Invoke-RestMethod get.scoop.sh -OutFile install.ps1
           ./install.ps1 -RunAsAdmin
           $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
-          scoop install ./bucket/boardlink.json
+          scoop bucket add boardlink "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY"
+          scoop install boardlink/boardlink
           $exe = "$env:USERPROFILE\scoop\apps\boardlink\current\boardlink.exe"
           if (-not (Test-Path $exe)) { throw "boardlink.exe missing" }
           Get-ChildItem "$env:USERPROFILE\scoop\apps\boardlink\current"
